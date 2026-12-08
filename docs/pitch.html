@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HiveMindOS — Pitch</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --bg-card: #18181b;
+    --bg-card-2: #27272a;
+    --fg: #fafafa;
+    --fg-muted: #a1a1aa;
+    --fg-dim: #71717a;
+    --border: #27272a;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #f87171;
+    --sky: #60a5fa;
+    --violet: #a78bfa;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Inter",
+            "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Slide canvas ---- */
+  .slide {
+    width: 1280px;
+    height: 720px;
+    margin: 16px auto;
+    background: var(--bg);
+    color: var(--fg);
+    padding: 64px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide:last-child { page-break-after: auto; }
+
+  .slide-number {
+    position: absolute;
+    bottom: 24px;
+    right: 32px;
+    font-size: 12px;
+    color: var(--fg-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .slide-brand {
+    position: absolute;
+    bottom: 24px;
+    left: 32px;
+    font-size: 12px;
+    color: var(--fg-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Typography ---- */
+  h1, h2, h3, h4, p, ul { margin: 0; }
+  h1 { font-size: 84px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.0; }
+  h2 { font-size: 56px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+  h3 { font-size: 32px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; }
+  .eyebrow {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .lead {
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--fg-muted);
+    max-width: 900px;
+  }
+  .small { font-size: 14px; color: var(--fg-dim); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  /* ---- Layout helpers ---- */
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .stack-lg { display: flex; flex-direction: column; gap: 32px; }
+  .row { display: flex; gap: 24px; align-items: center; }
+  .grow { flex: 1; min-width: 0; }
+  .center { text-align: center; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .between { display: flex; justify-content: space-between; align-items: flex-end; }
+  .mt-auto { margin-top: auto; }
+
+  /* ---- Components ---- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--fg-muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .pill-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--emerald);
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .card-tight { padding: 16px; }
+
+  .accent-bar {
+    height: 4px; width: 56px; border-radius: 2px; background: var(--emerald);
+    margin-bottom: 16px;
+  }
+
+  .url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 18px;
+    color: var(--emerald);
+  }
+  .url-big {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 36px;
+    color: var(--emerald);
+    font-weight: 600;
+  }
+
+  /* Image card with subtle frame */
+  .figure {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    overflow: hidden;
+  }
+  .figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+
+  /* Bullet rows */
+  ul.bullets { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+  ul.bullets li {
+    display: flex; gap: 14px; align-items: flex-start;
+    font-size: 20px; color: var(--fg);
+  }
+  ul.bullets li::before {
+    content: "—";
+    color: var(--fg-dim);
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  /* Color chips for agents */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #09090b;
+  }
+  .chip-hr { background: #a78bfa; }
+  .chip-sales { background: #34d399; }
+  .chip-finance { background: #fbbf24; }
+  .chip-support { background: #60a5fa; }
+  .chip-ops { background: #f87171; }
+
+  .innovation {
+    display: flex; gap: 16px;
+    padding: 18px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .innovation-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--emerald);
+    line-height: 1;
+    min-width: 36px;
+  }
+  .innovation-title { font-size: 17px; font-weight: 600; color: var(--fg); margin-bottom: 4px; }
+  .innovation-body { font-size: 14px; line-height: 1.5; color: var(--fg-muted); }
+
+  /* ---- Print ---- */
+  @page { size: 1280px 720px; margin: 0; }
+  @media print {
+    body { background: var(--bg); }
+    .slide { margin: 0; border: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ Slide 1 — Title ============ -->
+<section class="slide">
+  <span class="eyebrow">Hackathon submission</span>
+  <div class="stack" style="margin-top: 80px;">
+    <h1>HiveMindOS</h1>
+    <h3 style="color: var(--fg-muted); font-weight: 500; max-width: 780px;">
+      An AI Operating System for businesses. One prompt deploys a team of
+      specialised agents that collaborate, delegate, and execute.
+    </h3>
+  </div>
+
+  <div class="mt-auto stack" style="gap: 12px;">
+    <div class="row" style="gap: 32px;">
+      <span class="pill"><span class="pill-dot"></span>Live demo</span>
+      <span class="url">hivemindos.vercel.app</span>
+    </div>
+    <div class="row" style="gap: 32px;">
+      <span class="pill" style="border-color: var(--border);">Source</span>
+      <span class="mono small" style="color: var(--fg-muted); font-size: 18px;">
+        github.com/priyansh1210/HiveMindOS
+      </span>
+    </div>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · v0.1</div>
+  <div class="slide-number">01 / 10</div>
+</section>
+
+<!-- ============ Slide 2 — The Problem ============ -->
+<section class="slide">
+  <span class="eyebrow">The problem</span>
+  <div class="stack" style="margin-top: 32px;">
+    <div style="font-size: 200px; font-weight: 700; color: var(--rose); line-height: 1; letter-spacing: -0.05em;">
+      60<span style="font-size: 120px;">%</span>
+    </div>
+    <h2 style="max-width: 1000px;">
+      of work hours go to coordination — not actual work.
+    </h2>
+  </div>
+
+  <ul class="bullets mt-auto" style="max-width: 1080px;">
+    <li>A "launch a campaign" request becomes 40 Slack messages across Sales, Finance, Ops, HR.</li>
+    <li>The decision takes minutes. The routing takes days.</li>
+    <li>A single AI bot can't solve this. It can write copy, but it can't ask Finance for a budget or get Ops sign-off.</li>
+  </ul>
+
+  <div class="slide-brand">HiveMindOS · the problem</div>
+  <div class="slide-number">02 / 10</div>
+</section>
+
+<!-- ============ Slide 3 — The Solution ============ -->
+<section class="slide">
+  <span class="eyebrow">The solution</span>
+  <h2 style="margin-top: 16px;">Five specialists. One platform. They talk to each other.</h2>
+
+  <div class="row" style="gap: 40px; margin-top: 32px; align-items: stretch;">
+    <div class="figure grow" style="display: flex; align-items: center; padding: 16px;">
+      <img src="screenshots/01-dashboard.png" alt="HiveMindOS dashboard with five agents" />
+    </div>
+    <div class="stack" style="width: 320px; flex-shrink: 0; justify-content: center;">
+      <div class="chips" style="gap: 10px; flex-direction: column; align-items: flex-start;">
+        <span class="chip chip-hr">HR Agent</span>
+        <span class="chip chip-sales">Sales Agent</span>
+        <span class="chip chip-finance">Finance Agent</span>
+        <span class="chip chip-support">Support Agent</span>
+        <span class="chip chip-ops">Ops Agent</span>
+      </div>
+      <p class="lead" style="font-size: 18px;">
+        Each agent has its own personality, tools, and memory. They collaborate
+        via natural-language delegation.
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · the workforce</div>
+  <div class="slide-number">03 / 10</div>
+</section>
+
+<!-- ============ Slide 4 — One Prompt ============ -->
+<section class="slide">
+  <span class="eyebrow">How it starts</span>
+  <h2 style="margin-top: 16px; max-width: 1080px;">
+    One natural-language prompt. The orchestrator plans. The agents execute.
+  </h2>
+
+  <div class="card" style="margin-top: 40px; padding: 28px;">
+    <div class="small" style="margin-bottom: 12px; color: var(--fg-muted);">
+      Give your AI workforce a task
+    </div>
+    <div style="font-size: 22px; color: var(--fg-dim); margin-bottom: 24px; font-style: italic;">
+      "Launch a summer marketing campaign for our new product, budget under $20K"
+    </div>
+    <div class="row" style="gap: 12px;">
+      <div style="padding: 8px 16px; border: 1px solid var(--border); border-radius: 9999px; font-size: 13px; color: var(--fg-muted);">
+        Launch a summer marketing campaign…
+      </div>
+      <div style="padding: 8px 16px; border: 1px solid var(--border); border-radius: 9999px; font-size: 13px; color: var(--fg-muted);">
+        Onboard Priya as a senior frontend engineer…
+      </div>
+      <div style="padding: 8px 16px; border: 1px solid var(--border); border-radius: 9999px; font-size: 13px; color: var(--fg-muted);">
+        Handle an angry enterprise customer…
+      </div>
+    </div>
+  </div>
+
+  <div class="stack-lg mt-auto" style="gap: 16px;">
+    <h3 style="color: var(--emerald);">→ The orchestrator decomposes it into 3–5 dependency-aware sub-tasks.</h3>
+    <h3 style="color: var(--fg-muted); font-weight: 500;">→ Each sub-task is dispatched to the right specialist in parallel.</h3>
+    <h3 style="color: var(--fg-muted); font-weight: 500;">→ Agents delegate further to each other if they need help.</h3>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · dispatch</div>
+  <div class="slide-number">04 / 10</div>
+</section>
+
+<!-- ============ Slide 5 — The Wow Moment ============ -->
+<section class="slide">
+  <span class="eyebrow">The wow moment</span>
+  <h2 style="margin-top: 16px;">Watch agents talk to each other in real time.</h2>
+
+  <div class="row" style="gap: 40px; margin-top: 32px; align-items: stretch; flex: 1; min-height: 0;">
+    <div class="figure" style="width: 720px; flex-shrink: 0; display: flex; align-items: center; padding: 12px;">
+      <img src="screenshots/04-chat.png" alt="Live agent chat feed with messages" />
+    </div>
+    <div class="stack-lg grow" style="justify-content: center;">
+      <div class="stack">
+        <div class="eyebrow" style="color: var(--emerald);">Real agent-to-agent delegation</div>
+        <p class="lead">
+          The planner sets up the initial plan. From there agents dynamically
+          delegate to each other using natural-language mentions:
+        </p>
+      </div>
+      <div class="card mono" style="font-size: 15px; line-height: 1.6; background: #0a0a0a;">
+        <div style="color: var(--emerald);">Sales →  Finance:</div>
+        <div style="color: var(--fg-muted); margin-bottom: 12px;">"Need budget estimate for summer campaign."</div>
+        <div style="color: var(--amber);">Finance →  Ops:</div>
+        <div style="color: var(--fg-muted); margin-bottom: 12px;">"Please review the revised budget plan."</div>
+        <div style="color: var(--rose);">Ops →  All:</div>
+        <div style="color: var(--fg-muted);">"Cut content costs by 10% to fit the $20K cap."</div>
+      </div>
+      <div class="small">
+        Every message persisted to Postgres. Streamed live over WebSocket. No polling.
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · live collaboration</div>
+  <div class="slide-number">05 / 10</div>
+</section>
+
+<!-- ============ Slide 6 — Replayable ============ -->
+<section class="slide">
+  <span class="eyebrow">Persisted & replayable</span>
+  <h2 style="margin-top: 16px;">Every collaboration is reviewable later.</h2>
+
+  <div class="row" style="gap: 40px; margin-top: 32px; align-items: stretch; flex: 1; min-height: 0;">
+    <div class="figure grow" style="display: flex; align-items: center; padding: 12px;">
+      <img src="screenshots/03-tasks.png" alt="Tasks list with filters and status pills" />
+    </div>
+    <div class="stack-lg" style="width: 360px; flex-shrink: 0; justify-content: center;">
+      <ul class="bullets" style="gap: 22px;">
+        <li>Every dispatched task has a status, a plan, and a result.</li>
+        <li>Click any task — see the full subtask timeline with dependencies and agent assignments.</li>
+        <li>Filter by status. Audit any past collaboration.</li>
+        <li>Even when LLM quotas are flat, the dashboard plays back yesterday's runs perfectly.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · audit trail</div>
+  <div class="slide-number">06 / 10</div>
+</section>
+
+<!-- ============ Slide 7 — Standalone Bot Mode ============ -->
+<section class="slide">
+  <span class="eyebrow">Two surfaces, one backend</span>
+  <h2 style="margin-top: 16px;">Each agent also works as a standalone bot.</h2>
+
+  <div class="row" style="gap: 40px; margin-top: 32px; align-items: stretch; flex: 1; min-height: 0;">
+    <div class="figure grow" style="display: flex; align-items: center; padding: 12px;">
+      <img src="screenshots/02-bots.png" alt="Bots panel with HR Agent selected" />
+    </div>
+    <div class="stack-lg" style="width: 360px; flex-shrink: 0; justify-content: center;">
+      <ul class="bullets" style="gap: 22px;">
+        <li>Pick any agent — chat one-on-one, no orchestrator involved.</li>
+        <li>Same backend. Same agent classes. Different surface.</li>
+        <li>This is the Sales Bot, Support Bot, Customer Care Bot — already built in.</li>
+        <li>Add a sixth specialist in ~80 lines of code.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · direct mode</div>
+  <div class="slide-number">07 / 10</div>
+</section>
+
+<!-- ============ Slide 8 — Analytics ============ -->
+<section class="slide">
+  <span class="eyebrow">Built for operations</span>
+  <h2 style="margin-top: 16px;">Real-time observability — not bolted on.</h2>
+
+  <div class="figure" style="margin-top: 32px; padding: 12px; flex: 1; display: flex; align-items: center;">
+    <img src="screenshots/05-analytics.png" alt="Analytics dashboard with charts" />
+  </div>
+
+  <div class="row mt-auto" style="gap: 16px; margin-top: 24px;">
+    <span class="pill" style="background: var(--bg-card);">Task status donut</span>
+    <span class="pill" style="background: var(--bg-card);">Agent activity bar chart</span>
+    <span class="pill" style="background: var(--bg-card);">Live event log (WebSocket)</span>
+    <span class="pill" style="background: var(--bg-card);">Per-agent message + task counts</span>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · analytics</div>
+  <div class="slide-number">08 / 10</div>
+</section>
+
+<!-- ============ Slide 9 — What Makes It Different ============ -->
+<section class="slide">
+  <span class="eyebrow">Why this isn't just another chatbot demo</span>
+  <h2 style="margin-top: 16px;">Five things you won't find in other submissions.</h2>
+
+  <div class="grid-2" style="margin-top: 32px; gap: 18px;">
+    <div class="innovation">
+      <div class="innovation-num">01</div>
+      <div>
+        <div class="innovation-title">Mention-driven dynamic delegation</div>
+        <div class="innovation-body">
+          Agents spawn new sub-tasks at runtime by mentioning each other.
+          Collaboration graph is emergent, not scripted.
+        </div>
+      </div>
+    </div>
+    <div class="innovation">
+      <div class="innovation-num">02</div>
+      <div>
+        <div class="innovation-title">3-provider sequential failover</div>
+        <div class="innovation-body">
+          Gemini key 1 → Gemini key 2 → Groq Llama 3.3 70B. 45 s hard timeout,
+          fails fast, never hangs.
+        </div>
+      </div>
+    </div>
+    <div class="innovation">
+      <div class="innovation-num">03</div>
+      <div>
+        <div class="innovation-title">Vendor-neutral text-protocol tools</div>
+        <div class="innovation-body">
+          Tools called via fenced <span class="mono">tool_call</span> JSON blocks. Same protocol
+          across all LLM providers. No lock-in.
+        </div>
+      </div>
+    </div>
+    <div class="innovation">
+      <div class="innovation-num">04</div>
+      <div>
+        <div class="innovation-title">Two surfaces, one backend</div>
+        <div class="innovation-body">
+          Orchestrated workflow and per-agent direct chat share the same agent
+          classes. Proves real separation of concerns.
+        </div>
+      </div>
+    </div>
+    <div class="innovation" style="grid-column: 1 / -1;">
+      <div class="innovation-num">05</div>
+      <div>
+        <div class="innovation-title">Real-time observability as a primitive</div>
+        <div class="innovation-body">
+          WebSocket broadcaster emits 4 event types. Toasts, chat feed, task list, and
+          activity log all subscribe to the same stream. Zero polling.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · innovations</div>
+  <div class="slide-number">09 / 10</div>
+</section>
+
+<!-- ============ Slide 10 — Try It Live / Thank You ============ -->
+<section class="slide">
+  <span class="eyebrow">Try it yourself</span>
+  <div class="stack" style="margin-top: 48px;">
+    <h1 style="color: var(--emerald);">hivemindos.vercel.app</h1>
+    <p class="lead" style="font-size: 26px; margin-top: 16px;">
+      Click the marketing chip on the dashboard. Switch to the Chat tab.
+      Watch five agents collaborate in 90 seconds.
+    </p>
+  </div>
+
+  <div class="grid-2 mt-auto" style="gap: 24px;">
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom: 8px;">Live demo</div>
+      <div class="mono" style="font-size: 18px; color: var(--emerald);">
+        hivemindos.vercel.app
+      </div>
+    </div>
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom: 8px;">Open source</div>
+      <div class="mono" style="font-size: 18px; color: var(--fg);">
+        github.com/priyansh1210/HiveMindOS
+      </div>
+    </div>
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom: 8px;">Live API</div>
+      <div class="mono" style="font-size: 16px; color: var(--fg-muted);">
+        aiworkforce-backend.onrender.com/docs
+      </div>
+    </div>
+    <div class="card" style="background: linear-gradient(135deg, #064e3b 0%, #022c22 100%); border-color: #065f46;">
+      <div class="eyebrow" style="margin-bottom: 8px; color: var(--emerald);">Tagline</div>
+      <div style="font-size: 18px; color: var(--fg); font-weight: 600;">
+        One prompt. Five agents. Real collaboration.
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-brand">HiveMindOS · thank you</div>
+  <div class="slide-number">10 / 10</div>
+</section>
+
+</body>
+</html>
